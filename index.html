@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flow — Dashboard de Productivité</title>
+<style>
+:root{
+  --bg:#0b0e14; --bg2:#11151f; --card:#161b28; --card2:#1c2233;
+  --txt:#e8ecf4; --muted:#8b94a7; --line:#252c3f;
+  --acc:#6c8cff; --acc2:#a06cff; --ok:#3ddc97; --warn:#ffb545; --bad:#ff6b7a;
+  --r:16px; --sh:0 8px 30px rgba(0,0,0,.35);
+}
+[data-theme="light"]{
+  --bg:#f2f4f9; --bg2:#e9edf5; --card:#ffffff; --card2:#f4f6fb;
+  --txt:#1a2030; --muted:#5c6579; --line:#dde2ee;
+  --sh:0 8px 24px rgba(30,40,80,.10);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+  background:
+    radial-gradient(900px 500px at 85% -10%, rgba(160,108,255,.14), transparent 60%),
+    radial-gradient(800px 500px at -10% 110%, rgba(108,140,255,.12), transparent 60%),
+    var(--bg);
+  color:var(--txt); min-height:100vh; transition:background .4s,color .3s;
+}
+.wrap{max-width:1200px;margin:0 auto;padding:20px 16px 60px}
+header{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-bottom:22px}
+h1{font-size:26px;font-weight:800;letter-spacing:-.5px}
+h1 span{background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--muted);font-size:13px;margin-top:3px}
+.hactions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+select,button,input,textarea{font:inherit;color:var(--txt)}
+select,.btn{
+  background:var(--card);border:1px solid var(--line);border-radius:10px;
+  padding:8px 12px;cursor:pointer;font-size:13px;transition:.2s
+}
+.btn:hover,select:hover{border-color:var(--acc)}
+.btn.primary{background:linear-gradient(90deg,var(--acc),var(--acc2));border:none;color:#fff;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+  padding:18px;box-shadow:var(--sh);transition:transform .2s
+}
+.card:hover{transform:translateY(-2px)}
+.c3{grid-column:span 3}.c4{grid-column:span 4}.c6{grid-column:span 6}.c8{grid-column:span 8}.c12{grid-column:span 12}
+@media(max-width:900px){.c3,.c4,.c6,.c8{grid-column:span 12}}
+.card h2{font-size:14px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:8px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px}
+.stat{font-size:30px;font-weight:800}
+.trend{font-size:12px;color:var(--ok)}
+.bar{height:8px;border-radius:6px;background:var(--card2);overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));border-radius:6px;transition:width .6s}
+/* tasks */
+.task{display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:10px;transition:.15s}
+.task:hover{background:var(--card2)}
+.task input[type=checkbox]{accent-color:var(--acc);width:17px;height:17px;cursor:pointer}
+.task .t{flex:1;font-size:14px}
+.task.done .t{text-decoration:line-through;color:var(--muted)}
+.task .prio{font-size:10px;padding:2px 8px;border-radius:20px;font-weight:700}
+.p-haute{background:rgba(255,107,122,.15);color:var(--bad)}
+.p-moyenne{background:rgba(255,181,69,.15);color:var(--warn)}
+.p-basse{background:rgba(61,220,151,.15);color:var(--ok)}
+.addrow{display:flex;gap:8px;margin-top:12px}
+.addrow input{flex:1;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+.addrow input:focus{outline:none;border-color:var(--acc)}
+/* timer */
+.timer{text-align:center}
+.timercircle{width:170px;height:170px;margin:10px auto;border-radius:50%;
+  background:conic-gradient(var(--acc) var(--p,0%), var(--card2) 0);
+  display:grid;place-items:center;position:relative}
+.timercircle::before{content:"";position:absolute;inset:11px;border-radius:50%;background:var(--card)}
+.timeval{position:relative;font-size:36px;font-weight:800;font-variant-numeric:tabular-nums}
+.tbtns{display:flex;gap:8px;justify-content:center;margin-top:12px}
+/* habits */
+.habit{display:flex;justify-content:space-between;align-items:center;padding:9px 4px;border-bottom:1px solid var(--line);font-size:14px}
+.streak{color:var(--warn);font-weight:700;font-size:13px}
+.hbtn{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--card2);cursor:pointer;color:var(--txt);font-weight:700}
+.hbtn.on{background:var(--ok);border-color:var(--ok);color:#06281a}
+/* notes */
+textarea{width:100%;min-height:150px;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:12px;resize:vertical}
+textarea:focus{outline:none;border-color:var(--acc)}
+/* chart */
+.chart{display:flex;align-items:flex-end;gap:8px;height:150px;margin-top:8px}
+.chart .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.chart .b{width:100%;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,var(--acc2),var(--acc));transition:height .6s;min-height:4px}
+.chart .l{font-size:11px;color:var(--muted)}
+.quote{font-style:italic;color:var(--muted);font-size:14px;line-height:1.6}
+.quote b{color:var(--txt)}
+footer{margin-top:28px;text-align:center;color:var(--muted);font-size:12px}
+</style>
+</head>
+<body data-theme="dark">
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Flow<span>.</span> Dashboard</h1>
+      <div class="sub" id="greet">Bienvenue — restez concentré.</div>
+    </div>
+    <div class="hactions">
+      <select id="profile" title="Profil">
+        <option value="étudiant">🎓 Étudiant</option>
+        <option value="dev">💻 Développeur</option>
+        <option value="freelance">🧑‍💼 Freelance</option>
+        <option value="créatif">🎨 Créatif</option>
+        <option value="sportif">🏃 Sportif</option>
+        <option value="général">⭐ Général</option>
+      </select>
+      <select id="theme">
+        <option value="dark">🌙 Sombre</option>
+        <option value="light">☀️ Clair</option>
+      </select>
+      <button class="btn" id="reset">♻️ Réinitialiser</button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <!-- KPIs -->
+    <div class="card c3"><h2>✅ Tâches terminées</h2><div class="stat" id="kTasks">0</div><div class="bar"><i id="kTasksBar"></i></div></div>
+    <div class="card c3"><h2>⏱ Temps focus</h2><div class="stat" id="kFocus">0 min</div><div class="trend" id="kFocusNote">sessions pomodoro</div></div>
+    <div class="card c3"><h2>🔥 Série habitudes</h2><div class="stat" id="kStreak">0 j</div><div class="trend">meilleure série</div></div>
+    <div class="card c3"><h2>📈 Score du jour</h2><div class="stat" id="kScore">0%</div><div class="bar"><i id="kScoreBar"></i></div></div>
+
+    <!-- Focus timer -->
+    <div class="card c4 timer">
+      <h2>🎯 Focus (Pomodoro)</h2>
+      <div class="timercircle" id="circle"><div class="timeval" id="timeval">25:00</div></div>
+      <div class="tbtns">
+        <button class="btn primary" id="startPause">▶ Démarrer</button>
+        <button class="btn" id="resetTimer">↺</button>
+        <select id="duration" style="background:var(--card2)">
+          <option value="25">25 min</option>
+          <option value="45">45 min</option>
+          <option value="60">60 min</option>
+          <option value="5">5 min (test)</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Tasks -->
+    <div class="card c8">
+      <h2>📝 Tâches</h2>
+      <div id="tasks"></div>
+      <div class="addrow">
+        <input id="taskInput" placeholder="Nouvelle tâche… (Entrée pour ajouter)">
+        <select id="taskPrio">
+          <option value="haute">🔴 Haute</option>
+          <option value="moyenne" selected>🟡 Moyenne</option>
+          <option value="basse">🟢 Basse</option>
+        </select>
+        <button class="btn primary" id="addTask">Ajouter</button>
+      </div>
+    </div>
+
+    <!-- Habits -->
+    <div class="card c6">
+      <h2>🔁 Habitudes du jour</h2>
+      <div id="habits"></div>
+      <div class="addrow">
+        <input id="habitInput" placeholder="Nouvelle habitude…">
+        <button class="btn primary" id="addHabit">Ajouter</button>
+      </div>
+    </div>
+
+    <!-- Week chart -->
+    <div class="card c6">
+      <h2>📊 Focus cette semaine (minutes)</h2>
+      <div class="chart" id="weekChart"></div>
+    </div>
+
+    <!-- Notes -->
+    <div class="card c6">
+      <h2>🗒 Notes libres</h2>
+      <textarea id="notes" placeholder="Idées, réflexions, liste de courses… tout se sauvegarde automatiquement."></textarea>
+    </div>
+
+    <!-- Quote -->
+    <div class="card c6">
+      <h2>💡 Motivation</h2>
+      <div class="quote" id="quote"></div>
+    </div>
+  </div>
+
+  <footer>Flow — données 100% locales (localStorage). Aucun serveur, aucun tracker.</footer>
+</div>
+
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const LS='flow_dashboard_v1';
+const QUOTES=[
+  ['« La discipline est le pont entre les objectifs et les accomplissements. »','Jim Rohn'],
+  ['« Le secret pour avancer, c\'est de commencer. »','Mark Twain'],
+  ['« Ce qui se mesure s\'améliore. »','Peter Drucker'],
+  ['« Petit à petit, l\'oiseau fait son nid. »','Proverbe français'],
+  ['« La concentration, c\'est refuser la bonne chose pour la meilleure. »','Peter Drucker']
+];
+const HABIT_PRESETS={
+  'étudiant':['Réviser 1h','Lire un cours','Sport 30 min','Dormir 8h'],
+  'dev':['Coder 2h','Revue de code','Lire la doc / un article','Pas de scrolling < 1h'],
+  'freelance':['Prospection','Deep work 2h','Facturation / admin','Sport 30 min'],
+  'créatif':['Créer 1h','Croquis / échauffement','Inspirations (moodboard)','Marche'],
+  'sportif':['Entraînement','Étirements','2L d\'eau','Sommeil 8h'],
+  'général':['Sport 30 min','Lire 20 min','Eau 2L','Zéro écran le soir']
+};
+let S=load();
+function load(){ try{ return JSON.parse(localStorage.getItem(LS))||null }catch(e){ return null } }
+function save(){ try{ localStorage.setItem(LS,JSON.stringify(S)) }catch(e){} }
+function today(){ return new Date().toISOString().slice(0,10) }
+
+function defaultState(){
+  const p='général';
+  return {
+    profile:p, theme:'dark',
+    tasks:[{t:'Découvrir mon dashboard Flow',done:true,p:'moyenne'},{t:'Ajouter ma première vraie tâche',done:false,p:'haute'}],
+    habits:(HABIT_PRESETS[p]||[]).map(h=>({name:h,log:{}})),
+    notes:'', focusTotal:0, week:{},
+    timer:{running:false,left:25*60,total:25*60}
+  };
+}
+if(!S) S=defaultState();
+// migrate old states
+if(!S.habits) S.habits=[];
+if(!S.timer) S.timer={running:false,left:25*60,total:25*60};
+if(!S.week) S.week={};
+
+/* ---------- profile & theme ---------- */
+$('profile').value=S.profile;
+$('theme').value=S.theme;
+applyTheme();
+function applyTheme(){ document.body.dataset.theme=S.theme; }
+$('profile').onchange=e=>{ S.profile=e.target.value; e.target.blur(); save(); };
+$('theme').onchange=e=>{ S.theme=e.target.value; applyTheme(); save(); };
+$('reset').onclick=()=>{ if(confirm('Tout réinitialiser ?')){ S=defaultState(); save(); location.reload(); } };
+
+function greet(){
+  const h=new Date().getHours();
+  const m=h<12?'Bonjour':h<18?'Bon après-midi':'Bonsoir';
+  $('greet').textContent=m+' — profil '+S.profile+'. '+new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+}
+greet();
+
+/* ---------- KPIs ---------- */
+function renderKPIs(){
+  const done=S.tasks.filter(t=>t.done).length;
+  const pct=S.tasks.length?Math.round(done/S.tasks.length*100):0;
+  $('kTasks').textContent=done+'/'+S.tasks.length;
+  $('kTasksBar').style.width=pct+'%';
+  $('kFocus').textContent=S.focusTotal+' min';
+  const st=Math.max(0,...S.habits.map(bestStreak));
+  $('kStreak').textContent=st+' j';
+  const hd=S.habits.filter(h=>h.log[today()]).length;
+  const score=S.habits.length?Math.round((pct*S.tasks.length+ (hd/S.habits.length)*50 + Math.min(S.focusTotal/120,1)*50)/(S.tasks.length+2)):0;
+  const score2=S.tasks.length+2?score:0;
+  $('kScore').textContent=Math.min(100,Math.round(score2*(S.habits.length?1:pct)))+'%';
+  $('kScoreBar').style.width=Math.min(100,score2)+'%';
+}
+function bestStreakk(h){
+  let best=0,cur=0,d=new Date();
+  for(let i=0;i<400;i++){
+    const k=d.toISOString().slice(0,10);
+    if(h.log[k]){cur++;best=Math.max(best,cur)}else if(i>0){cur=0}
+    d.setDate(d.getDate()-1);
+  }
+  return best;
+}
+
+/* ---------- tasks ---------- */
+function renderTasks(){
+  const box=$('tasks'); box.innerHTML='';
+  const order={haute:0,moyenne:1,basse:2};
+  [...S.tasks].sort((a,b)=>order[a.p]-order[b.p]||a.done-b.done).forEach(task=>{
+    const i=S.tasks.indexOf(task);
+    const el=document.createElement('div');
+    el.className='task'+(task.done?' done':'');
+    el.innerHTML='<input type="checkbox" '+(task.done?'checked':'')+'><span class="t"></span><span class="prio p-'+task.p+'">'+task.p+'</span><button class="hbtn" title="Supprimer" style="width:24px;height:24px;font-size:11px">✕</button>';
+    el.querySelector('.t').textContent=task.t;
+    const [cb,_,p,del]=el.children;
+    cb.onchange=()=>{ task.done=cb.checked; save(); renderAll(); };
+    del.onclick=()=>{ S.tasks.splice(i,1); save(); renderAll(); };
+    box.appendChild(el);
+  });
+}
+function addTask(){
+  const v=$('taskInput').value.trim();
+  if(!v)return;
+  S.tasks.push({t:v,done:false,p:$('taskPrio').value});
+  $('taskInput').value=''; save(); renderAll();
+}
+$('addTask').onclick=addTask;
+$('taskInput').onkeydown=e=>{ if(e.key==='Enter')addTask() };
+
+/* ---------- habits ---------- */
+function renderHabits(){
+  const box=$('habits'); box.innerHTML='';
+  S.habits.forEach(h=>
+    const i=S.habits.indexOf(h);
+    const done=h.log[today()];
+    const el=document.createElement('div');
+    el.className='habit';
+    el.innerHTML='<span>'+h.name+'</span><span style="display:flex;gap:10px;align-items:center"><span class="streak">🔥 '+bestStreak(h)+'</span><button class="hbtn'+(done?' on':'')+'">'+(done?'✓':'')+'</button></span>';
+    el.querySelector('.hbtn').onclick=()=>{
+      if(h.log[today()]) delete h.log[today()]; else h.log[today()]=true;
+      save(); renderAll();
+    };
+    box.appendChild(el);
+  });
+}
+$('addHabit').onclick=()=>{
+  const v=$('habitInput').value.trim(); if(!v)return;
+  S.habits.push({name:v,log:{}}); $('habitInput').value=''; save(); renderAll();
+};
+$('habitInput').onkeydown=e=>{ if(e.key==='Enter')$('addHabit').click() };
+
+/* ---------- timer ---------- */
+const T=S.timer;
+let left=T.left, total=T.total, running=T.running, tick=null;
+function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function drawTimer(){
+  $('timeval').textContent=fmt(left);
+  $('circle').style.setProperty('--p',((1-left/total)*100)+'%');
+  $('startPause').textContent=running?'⏸ Pause':'▶ Démarrer';
+}
+function addFocus(sec){
+  const mins=Math.round(sec/60);
+  if(mins>0){
+    S.focusTotal+=mins;
+    const k=today(); S.week[k]=(S.week[k]||0)+mins;
+    save(); renderKPIs(); renderWeek();
+  }
+}
+function finish(){
+  running=false; clearInterval(tick);
+  addFocus(total);
+  try{ new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=').play() }catch(e){}
+  alert('✅ Session terminée ! +'+Math.round(total/60)+' min de focus');
+  left=total; drawTimer(); persistTimer();
+}
+function persistTimer(){ T.left=left; T.total=total; T.running=running; save(); }
+function startPause(){
+  running=!running;
+  if(running){
+    tick=setInterval(()=>{
+      left--;
+      if(left<=0) finish(); else { drawTimer(); if(left%15===0)persistTimer(); }
+    },1000);
+  } else clearInterval(tick);
+  drawTimer(); persistTimer();
+}
+$('startPause').onclick=startPause;
+$('resetTimer').onclick=()=>{
+  running=false; clearInterval(tick); left=total=parseInt($('duration').value)*60;
+  drawTimer(); persistTimer();
+};
+$('duration').onchange=()=>{ running=false; clearInterval(tick); left=total=parseInt($('duration').value)*60; drawTimer(); persistTimer(); };
+drawTimer();
+
+/* ---------- week chart ---------- */
+function renderWeek(){
+  const box=$('weekChart'); box.innerHTML='';
+  const days=[];
+  for(let i=6;i>=0;i--){ const d=new Date(); d.setDate(d.getDate()-i); days.push(d); }
+  const max=Math.max(30,...days.map(d=>S.week[d.toISOString().slice(0,10)]||0));
+  days.forEach(d=>{
+    const k=d.toISOString().slice(0,10), v=S.week[k]||0;
+    const col=document.createElement('div'); col.className='col';
+    const b=document.createElement('div'); b.className='b'; b.style.height=(v/max*100)+'%'; b.title=v+' min';
+    const l=document.createElement('div'); l.className='l'; l.textContent=['D','L','M','M','J','V','S'][d.getDay()];
+    col.appendChild(b); col.appendChild(l); box.appendChild(col);
+  });
+}
+
+/* ---------- notes & quote ---------- */
+$('notes').value=S.notes;
+let noteT=null;
+$('notes').oninput=e=>{ clearTimeout(noteT); noteT=setTimeout(()=>{ S.notes=e.target.value; save() },400) };
+function renderQuote(){
+  const q=QUOTES[new Date().getDate()%QUOTES.length];
+  $('quote').innerHTML=q[0]+'<br><b>— '+q[1]+'</b>';
+}
+
+function renderAll(){ renderTasks(); renderHabits(); renderKPIs(); renderWeek(); }
+renderAll(); renderQuote();
+})();
+</script>
+</body>
+</html>
