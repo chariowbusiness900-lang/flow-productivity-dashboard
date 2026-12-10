@@ -5,17 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Flow — Poste de pilotage personnel</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Public+Sans:wght@400;600;700&family=Spline+Sans+Mono:wght@500&display=swap" rel="stylesheet"><style>/* ---- Direction artistique : "carnet de bord d'instrument" ----
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Public+Sans:wght@400;600;700&family=Spline+Sans+Mono:wght@500&display=swap" rel="stylesheet">
+<style>/* ---- Direction artistique : "carnet de bord d'instrument" ----
    Palette : encre pélagique #10262B, sauge #7FA8A0, laiton #C99A3C,
    corail d'alerte #D96C4F, papier #F3EFE7 (mode clair), blanc cassé #FBF9F4 */
 :root{
   --ink:#10262B; --ink2:#15323A; --panel:#1B3B43; --line:#2B4E56;
-  --txt:#EDe7DA; --muted:#9DB3F9; --brass:#C99A3C; --sage:#7FA8A0; --alert:#D96C4F;
+  --txt:#EDE7DA; --muted:#9DB3AF; --brass:#C99A3C; --sage:#7FA8A0; --alert:#D96C4F;
   --paper:#10262B;
 }
 [data-mode="jour"]{
   --ink:#F3EFE7; --ink2:#ECE6D9; --panel:#FBF9F4; --line:#D8CFBE;
-  --txt:#22333A; --muted:#6E7F7C; --paper:#F3EFEG;
+  --txt:#22333A; --muted:#6E7F7C; --paper:#F3EFE7;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 body{
@@ -101,7 +102,7 @@ select:hover,.btn:hover{border-color:var(--brass);color:var(--brass)}
 
 textarea{width:100%;min-height:140px;background:var(--ink);border:1.5px solid var(--line);color:var(--txt);
   border-radius:3px;padding:12px;font:inherit;resize:vertical}
-textarea:focus{outline:none;border-color:var(--brass)%
+textarea:focus{outline:none;border-color:var(--brass)}
 .citation{font-family:'Fraunces',serif;font-size:19px;line-height:1.5;font-weight:500}
 .citation footer{font-family:'Public Sans';font-size:13px;color:var(--muted);margin-top:10px}
 .pied{margin-top:34px;text-align:center;font-family:'Spline Sans Mono',monospace;font-size:11px;color:var(--muted)}
